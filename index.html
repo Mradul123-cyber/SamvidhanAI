@@ -12,16 +12,19 @@
             font-family: 'Inter', sans-serif;
         }
 
-        .chat-container::-webkit-scrollbar {
+        .chat-container::-webkit-scrollbar,
+        .sidebar::-webkit-scrollbar {
             width: 6px;
         }
 
-        .chat-container::-webkit-scrollbar-thumb {
+        .chat-container::-webkit-scrollbar-thumb,
+        .sidebar::-webkit-scrollbar-thumb {
             background-color: #4a5568;
             border-radius: 3px;
         }
 
-        .chat-container::-webkit-scrollbar-track {
+        .chat-container::-webkit-scrollbar-track,
+        .sidebar::-webkit-scrollbar-track {
             background-color: #2d3748;
         }
 
@@ -43,134 +46,365 @@
                 transform: rotate(360deg);
             }
         }
+
+        .sidebar {
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                z-index: 50;
+                height: 100%;
+            }
+        }
     </style>
 </head>
 
-<body class="bg-gray-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
+<body class="bg-gray-900 text-white overflow-hidden">
 
-    <div class="w-full max-w-3xl bg-gray-800 rounded-2xl shadow-2xl flex flex-col h-[90vh]">
-        <!-- Header -->
-        <div class="p-6 border-b border-gray-700 flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold">Indian Constitution AI Chatbot</h1>
-                <p class="text-sm text-gray-400">Your guide to the Constitution of India</p>
-            </div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="text-blue-400">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-        </div>
+    <!-- Main Container -->
+    <div class="flex h-screen">
 
-        <!-- Chat Container -->
-        <div id="chat-container" class="flex-1 p-6 overflow-y-auto chat-container">
-            <!-- Initial Welcome Message -->
-            <div class="flex items-start gap-4 mb-6">
-                <div class="bg-blue-500 p-2 rounded-full">
+        <!-- Left Sidebar -->
+        <div id="sidebar" class="sidebar w-80 bg-gray-800 border-r border-gray-700 flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-4 border-b border-gray-700 flex items-center justify-between">
+                <h2 class="text-lg font-bold">Chat History</h2>
+                <button id="toggle-sidebar-btn" class="md:hidden p-2 hover:bg-gray-700 rounded-lg transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="text-white">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
-                </div>
-                <div class="bg-gray-700 rounded-lg p-4 max-w-lg">
-                    <p class="text-sm">
-                        Namaste! I am your AI assistant for the Constitution of India. You can ask me questions about
-                        fundamental rights, directive principles, the structure of the government, or even ask for
-                        guidance on situations related to your rights and duties as a citizen.
-                        <br><br>
-                        For example, you could ask: <br>
-                        - "What is Article 21?" <br>
-                        - "What are my fundamental duties?"<br>
-                        - "I was stopped by a police officer and they searched my bag without a warrant. What are my
-                        rights?"
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Input Area -->
-        <div class="p-6 border-t border-gray-700">
-            <div class="flex items-center bg-gray-700 rounded-lg p-2">
-                <input type="text" id="user-input"
-                    class="flex-1 bg-transparent text-white placeholder-gray-400 border-none focus:ring-0"
-                    placeholder="Ask a question about the Indian Constitution...">
-                <button id="send-btn"
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg ml-2 transition-colors">
-                    Send
                 </button>
             </div>
-            <p class="text-xs text-gray-500 mt-3 text-center">
-                <strong>Disclaimer:</strong> This chatbot provides information for educational purposes only and is not
-                a substitute for professional legal advice.
-            </p>
+
+            <!-- New Chat Button -->
+            <div class="p-4">
+                <button id="new-chat-sidebar-btn"
+                    class="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-lg transition-colors font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M2 12h20"></path>
+                    </svg>
+                    New Chat
+                </button>
+            </div>
+
+            <!-- Chat List -->
+            <div id="chat-list" class="flex-1 overflow-y-auto p-4 space-y-2">
+                <!-- Chat items will be inserted here -->
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-gray-700">
+                <div class="text-xs text-gray-400 text-center">
+                    <p>💾 All chats saved locally</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col">
+            <!-- Header -->
+            <div class="p-4 md:p-6 border-b border-gray-700 flex items-center justify-between bg-gray-800">
+                <div class="flex items-center gap-3">
+                    <button id="toggle-sidebar-main-btn"
+                        class="md:hidden p-2 hover:bg-gray-700 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 id="chat-title" class="text-xl md:text-2xl font-bold">Indian Constitution AI</h1>
+                        <p class="text-xs md:text-sm text-gray-400">Your guide to the Constitution of India</p>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="text-blue-400">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+            </div>
+
+            <!-- Chat Container -->
+            <div id="chat-container" class="flex-1 p-4 md:p-6 overflow-y-auto chat-container bg-gray-900">
+                <!-- Messages will be inserted here -->
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 md:p-6 border-t border-gray-700 bg-gray-800">
+                <div class="flex items-center bg-gray-700 rounded-lg p-2">
+                    <input type="text" id="user-input"
+                        class="flex-1 bg-transparent text-white placeholder-gray-400 border-none focus:ring-0 focus:outline-none px-2"
+                        placeholder="Ask about the Indian Constitution..." autofocus>
+                    <button id="send-btn"
+                        class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg ml-2 transition-colors">
+                        Send
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-3 text-center">
+                    <strong>Disclaimer:</strong> For educational purposes only. Not a substitute for legal advice.
+                </p>
+            </div>
         </div>
     </div>
 
     <script>
-        // ⚠️ SECURITY WARNING: API key is visible in client-side code!
-        // Recommended: Add HTTP referrer restrictions in Google Cloud Console
-        // Go to: https://console.cloud.google.com/apis/credentials
-        // Set Application restrictions → HTTP referrers → Add your domain
+        // API Configuration
         const API_CONFIG = {
-            apiKey: "AIzaSyBdDYsSXK118FcyFOoHjRkOzk4V4Dg_0F4", // ✅ Active API key
-            model: "gemini-3-flash-preview", // 🚀 Latest Gemini 3 Flash (2026)
+            apiKey: "AIzaSyBdDYsSXK118FcyFOoHjRkOzk4V4Dg_0F4",
+            model: "gemini-3-flash-preview",
             apiUrl: "https://generativelanguage.googleapis.com/v1beta/models"
         };
 
+        // DOM Elements
         const chatContainer = document.getElementById('chat-container');
         const userInput = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
+        const newChatSidebarBtn = document.getElementById('new-chat-sidebar-btn');
+        const chatList = document.getElementById('chat-list');
+        const sidebar = document.getElementById('sidebar');
+        const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+        const toggleSidebarMainBtn = document.getElementById('toggle-sidebar-main-btn');
+        const chatTitle = document.getElementById('chat-title');
 
-        // --- Function to handle sending a message ---
-        const sendMessage = async () => {
+        // System Prompt
+        const SYSTEM_PROMPT = `You are an expert on the Constitution of India. Provide clear, simple answers. Cite specific Articles when relevant. Maintain a respectful tone. Always conclude with: "This is not legal advice. For specific legal issues, consult a qualified lawyer."`;
+
+        // Chat Management
+        let chats = JSON.parse(localStorage.getItem('constitutionAI_chats')) || [];
+        let currentChatId = null;
+
+        // Initialize
+        function init() {
+            if (chats.length === 0) {
+                createNewChat();
+            } else {
+                loadChat(chats[0].id);
+            }
+            renderChatList();
+        }
+
+        // Create New Chat
+        function createNewChat() {
+            const newChat = {
+                id: Date.now().toString(),
+                title: "New Chat",
+                messages: [],
+                conversationHistory: [
+                    { role: "user", parts: [{ text: SYSTEM_PROMPT }] },
+                    { role: "model", parts: [{ text: "Understood. I am ready to assist." }] }
+                ],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            chats.unshift(newChat);
+            saveChats();
+            loadChat(newChat.id);
+            renderChatList();
+        }
+
+        // Load Chat
+        function loadChat(chatId) {
+            currentChatId = chatId;
+            const chat = chats.find(c => c.id === chatId);
+
+            if (!chat) return;
+
+            chatTitle.textContent = chat.title;
+            chatContainer.innerHTML = '';
+
+            if (chat.messages.length === 0) {
+                showWelcomeMessage();
+            } else {
+                chat.messages.forEach(msg => {
+                    displayMessage(msg.text, msg.sender, false);
+                });
+            }
+
+            renderChatList();
+            userInput.focus();
+        }
+
+        // Save chats
+        function saveChats() {
+            localStorage.setItem('constitutionAI_chats', JSON.stringify(chats));
+        }
+
+        // Get current chat
+        function getCurrentChat() {
+            return chats.find(c => c.id === currentChatId);
+        }
+
+        // Update chat title
+        function updateChatTitle(chatId, firstMessage) {
+            const chat = chats.find(c => c.id === chatId);
+            if (chat && chat.title === "New Chat") {
+                chat.title = firstMessage.substring(0, 40) + (firstMessage.length > 40 ? '...' : '');
+                chat.updatedAt = new Date().toISOString();
+                saveChats();
+                if (chatId === currentChatId) {
+                    chatTitle.textContent = chat.title;
+                }
+                renderChatList();
+            }
+        }
+
+        // Render chat list
+        function renderChatList() {
+            chatList.innerHTML = '';
+
+            chats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `group relative p-3 rounded-lg cursor-pointer transition-colors ${chat.id === currentChatId ? 'bg-gray-700' : 'hover:bg-gray-700/50'
+                    }`;
+
+                chatItem.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1 min-w-0 pr-2">
+                            <p class="text-sm font-medium truncate">${escapeHtml(chat.title)}</p>
+                            <p class="text-xs text-gray-400">${formatDate(chat.updatedAt)}</p>
+                        </div>
+                        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="rename-btn p-1.5 hover:bg-gray-600 rounded" data-chat-id="${chat.id}" title="Rename">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button class="delete-btn p-1.5 hover:bg-red-600 rounded" data-chat-id="${chat.id}" title="Delete">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                chatItem.addEventListener('click', (e) => {
+                    if (!e.target.closest('.rename-btn') && !e.target.closest('.delete-btn')) {
+                        loadChat(chat.id);
+                        if (window.innerWidth < 768) {
+                            sidebar.classList.add('collapsed');
+                        }
+                    }
+                });
+
+                chatList.appendChild(chatItem);
+            });
+
+            // Rename/Delete listeners
+            document.querySelectorAll('.rename-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    renameChat(btn.dataset.chatId);
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteChat(btn.dataset.chatId);
+                });
+            });
+        }
+
+        // Rename Chat
+        function renameChat(chatId) {
+            const chat = chats.find(c => c.id === chatId);
+            if (!chat) return;
+
+            const newTitle = prompt('Enter new chat title:', chat.title);
+            if (newTitle && newTitle.trim()) {
+                chat.title = newTitle.trim();
+                chat.updatedAt = new Date().toISOString();
+                saveChats();
+                if (chatId === currentChatId) {
+                    chatTitle.textContent = chat.title;
+                }
+                renderChatList();
+            }
+        }
+
+        // Delete Chat
+        function deleteChat(chatId) {
+            if (!confirm('Delete this chat? This cannot be undone.')) return;
+
+            const index = chats.findIndex(c => c.id === chatId);
+            if (index === -1) return;
+
+            chats.splice(index, 1);
+            saveChats();
+
+            if (chatId === currentChatId) {
+                if (chats.length === 0) {
+                    createNewChat();
+                } else {
+                    loadChat(chats[0].id);
+                }
+            }
+
+            renderChatList();
+        }
+
+        // Welcome message
+        function showWelcomeMessage() {
+            chatContainer.innerHTML = `
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="bg-blue-500 p-2 rounded-full flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <div class="bg-gray-700 rounded-lg p-4 max-w-2xl">
+                        <p class="text-sm">
+                            Namaste! I am your AI assistant for the Constitution of India. Ask me about fundamental rights, directive principles, government structure, or your rights and duties as a citizen.
+                            <br><br>
+                            Examples:<br>
+                            • "What is Article 21?"<br>
+                            • "What are my fundamental duties?"<br>
+                            • "Can police search my bag without a warrant?"
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Send Message
+        async function sendMessage() {
             const query = userInput.value.trim();
             if (!query) return;
 
-            // Check if API key is configured
-            if (API_CONFIG.apiKey === "YOUR_NEW_API_KEY_HERE") {
-                displayMessage("❌ Please configure your Gemini API key in the code. See console for instructions.", 'bot');
-                console.error(`
-                    ⚠️ API KEY NOT CONFIGURED!
-                    
-                    To fix this:
-                    1. Go to: https://aistudio.google.com/app/apikey
-                    2. Create a new API key
-                    3. Replace "YOUR_NEW_API_KEY_HERE" in the code with your actual key
-                    4. Make sure billing is enabled in your Google Cloud Console
-                    5. Ensure the Generative Language API is enabled
-                `);
-                return;
-            }
+            const chat = getCurrentChat();
+            if (!chat) return;
 
-            // Display user message
             displayMessage(query, 'user');
             userInput.value = '';
 
-            // Show loader
+            chat.messages.push({ text: query, sender: 'user' });
+            chat.conversationHistory.push({ role: "user", parts: [{ text: query }] });
+
+            if (chat.messages.length === 1) {
+                updateChatTitle(chat.id, query);
+            }
+
+            chat.updatedAt = new Date().toISOString();
+            saveChats();
             showLoader();
 
             try {
-                // Construct the prompt for the Gemini API
-                const prompt = `
-                    You are an expert on the Constitution of India. Your role is to be a helpful AI assistant for Indian citizens.
-                    You must answer questions in a clear, simple, and accessible manner.
-                    When a user asks a question, you should:
-                    1.  Identify the relevant articles, parts, or schedules of the Constitution.
-                    2.  Explain the legal provisions in simple terms.
-                    3.  If the user describes a situation, provide guidance on what the Constitution says about their rights and duties in that context.
-                    4.  Always cite the specific Article number(s) (e.g., "Article 21", "Article 19(1)(a)") when relevant.
-                    5.  If a question is outside the scope of the Indian Constitution or Indian law, politely state that you can only answer questions related to it.
-                    6.  Maintain a helpful, respectful, and neutral tone. Do not provide personal opinions or political commentary.
-                    7.  Structure your response for readability (e.g., using bullet points or paragraphs).
-                    8.  IMPORTANT: Conclude every response with the disclaimer: "This is not legal advice. For specific legal issues, please consult a qualified lawyer."
-
-                    User's Question: "${query}"
-                `;
-
-                // API call to Gemini
-                const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
-                const payload = { contents: chatHistory };
+                const payload = { contents: chat.conversationHistory };
                 const apiUrl = `${API_CONFIG.apiUrl}/${API_CONFIG.model}:generateContent?key=${API_CONFIG.apiKey}`;
 
                 const response = await fetch(apiUrl, {
@@ -179,148 +413,139 @@
                     body: JSON.stringify(payload)
                 });
 
-                // Enhanced error handling for 403 and other errors
                 if (!response.ok) {
-                    const errorData = await response.json().catch(() => null);
-                    console.error("API Error Details:", {
-                        status: response.status,
-                        statusText: response.statusText,
-                        errorData: errorData
-                    });
-
-                    let errorMessage = "Sorry, I'm having trouble connecting. ";
-
-                    if (response.status === 403) {
-                        errorMessage = `🔒 Access Forbidden (403 Error)\n\n`;
-                        errorMessage += `Possible reasons:\n`;
-                        errorMessage += `• Your API key might be invalid or expired\n`;
-                        errorMessage += `• Billing is not enabled on your Google Cloud project\n`;
-                        errorMessage += `• The API key has restrictions that don't match this website\n`;
-                        errorMessage += `• The Generative Language API is not enabled\n\n`;
-                        errorMessage += `Please check the console for detailed error information.`;
-
-                        console.error(`
-                            🔒 403 FORBIDDEN ERROR - TROUBLESHOOTING STEPS:
-                            
-                            1. Check your API key:
-                               → Go to: https://console.cloud.google.com/apis/credentials
-                               → Verify the key exists and is not revoked
-                            
-                            2. Enable the Generative Language API:
-                               → Go to: https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com
-                               → Click "Enable"
-                            
-                            3. Check API restrictions:
-                               → In the API key settings, check if there are HTTP referrer restrictions
-                               → If testing locally, you might need to add "localhost" or remove restrictions temporarily
-                            
-                            4. Verify billing:
-                               → Go to: https://console.cloud.google.com/billing
-                               → Make sure billing is enabled (even for free tier usage)
-                            
-                            5. Generate a new API key:
-                               → Your current key was exposed in client-side code
-                               → Create a fresh one at: https://aistudio.google.com/app/apikey
-                               → Delete the old compromised key
-                            
-                            Error details:
-                        `, errorData);
-                    } else if (response.status === 429) {
-                        errorMessage += "You've exceeded the rate limit. Please wait a moment and try again.";
-                    } else if (response.status === 400) {
-                        errorMessage += "Invalid request. Please try a different question.";
-                    } else {
-                        errorMessage += `Error ${response.status}: ${response.statusText}`;
-                    }
-
-                    throw new Error(errorMessage);
+                    throw new Error(`API error: ${response.status}`);
                 }
 
                 const result = await response.json();
+                let botResponse = "Sorry, I couldn't process that.";
 
-                let botResponse = "Sorry, I couldn't process that. Please try again.";
-                if (result.candidates && result.candidates.length > 0 &&
-                    result.candidates[0].content && result.candidates[0].content.parts &&
-                    result.candidates[0].content.parts.length > 0) {
+                if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
                     botResponse = result.candidates[0].content.parts[0].text;
-                } else {
-                    console.error("Unexpected API response structure:", result);
+                    chat.conversationHistory.push({ role: "model", parts: [{ text: botResponse }] });
                 }
 
-                // Hide loader and display bot message
                 hideLoader();
                 displayMessage(botResponse, 'bot');
 
-            } catch (error) {
-                console.error("Error fetching from Gemini API:", error);
-                hideLoader();
-                displayMessage(error.message || "Sorry, I'm having trouble connecting. Please check your connection or try again later.", 'bot');
-            }
-        };
+                chat.messages.push({ text: botResponse, sender: 'bot' });
+                chat.updatedAt = new Date().toISOString();
+                saveChats();
+                renderChatList();
 
-        // --- Function to display a message in the chat ---
-        const displayMessage = (message, sender) => {
+            } catch (error) {
+                console.error("Error:", error);
+                hideLoader();
+                displayMessage("Sorry, connection error. Please try again.", 'bot');
+            }
+        }
+
+        // Display Message
+        function displayMessage(message, sender) {
             const messageWrapper = document.createElement('div');
             messageWrapper.className = `flex items-start gap-4 mb-6 ${sender === 'user' ? 'justify-end' : ''}`;
 
-            let formattedMessage = message.replace(/\n/g, '<br>');
+            let formattedMessage = escapeHtml(message).replace(/\n/g, '<br>');
 
-            const messageContent = `
-                ${sender === 'bot' ? `
-                <div class="bg-blue-500 p-2 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            const messageContent = sender === 'bot' ? `
+                <div class="bg-blue-500 p-2 rounded-full flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
                 </div>
-                <div class="bg-gray-700 rounded-lg p-4 max-w-lg">
+                <div class="bg-gray-700 rounded-lg p-4 max-w-2xl">
                     <p class="text-sm">${formattedMessage}</p>
                 </div>
-                ` : `
-                <div class="bg-gray-600 rounded-lg p-4 max-w-lg">
+            ` : `
+                <div class="bg-gray-600 rounded-lg p-4 max-w-2xl">
                     <p class="text-sm">${formattedMessage}</p>
                 </div>
-                <div class="bg-teal-500 p-2 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <div class="bg-teal-500 p-2 rounded-full flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+                    </svg>
                 </div>
-                `}
             `;
 
             messageWrapper.innerHTML = messageContent;
             chatContainer.appendChild(messageWrapper);
             chatContainer.scrollTop = chatContainer.scrollHeight;
-        };
+        }
 
-        // --- Loader functions ---
-        const showLoader = () => {
+        // Loader
+        function showLoader() {
             const loaderDiv = document.createElement('div');
             loaderDiv.id = 'loader';
             loaderDiv.className = 'flex items-start gap-4 mb-6';
             loaderDiv.innerHTML = `
-                <div class="bg-blue-500 p-2 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <div class="bg-blue-500 p-2 rounded-full flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
                 </div>
-                <div class="bg-gray-700 rounded-lg p-4 max-w-lg flex items-center">
+                <div class="bg-gray-700 rounded-lg p-4 flex items-center">
                     <div class="loader"></div>
                     <p class="text-sm ml-3">Thinking...</p>
                 </div>
             `;
             chatContainer.appendChild(loaderDiv);
             chatContainer.scrollTop = chatContainer.scrollHeight;
-        };
+        }
 
-        const hideLoader = () => {
-            const loader = document.getElementById('loader');
-            if (loader) {
-                loader.remove();
-            }
-        };
+        function hideLoader() {
+            document.getElementById('loader')?.remove();
+        }
 
-        // --- Event Listeners ---
+        // Utilities
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+            return date.toLocaleDateString();
+        }
+
+        // Event Listeners
         sendBtn.addEventListener('click', sendMessage);
+        newChatSidebarBtn.addEventListener('click', createNewChat);
+
         userInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
+            if (e.key === 'Enter') sendMessage();
         });
 
+        // Sidebar toggle
+        [toggleSidebarBtn, toggleSidebarMainBtn].forEach(btn => {
+            btn.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+        });
+
+        // Auto-focus
+        window.addEventListener('load', () => userInput.focus());
+
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement === userInput) return;
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            if (e.key === '/') {
+                e.preventDefault();
+                userInput.focus();
+                return;
+            }
+            if (e.key.length === 1) userInput.focus();
+        });
+
+        // Initialize
+        init();
     </script>
 </body>
 
