@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,16 +11,20 @@
         body {
             font-family: 'Inter', sans-serif;
         }
+
         .chat-container::-webkit-scrollbar {
             width: 6px;
         }
+
         .chat-container::-webkit-scrollbar-thumb {
             background-color: #4a5568;
             border-radius: 3px;
         }
+
         .chat-container::-webkit-scrollbar-track {
             background-color: #2d3748;
         }
+
         .loader {
             border: 4px solid #f3f3f3;
             border-top: 4px solid #3498db;
@@ -28,12 +33,19 @@
             height: 24px;
             animation: spin 1s linear infinite;
         }
+
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
+
 <body class="bg-gray-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
 
     <div class="w-full max-w-3xl bg-gray-800 rounded-2xl shadow-2xl flex flex-col h-[90vh]">
@@ -43,7 +55,11 @@
                 <h1 class="text-2xl font-bold">Indian Constitution AI Chatbot</h1>
                 <p class="text-sm text-gray-400">Your guide to the Constitution of India</p>
             </div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="text-blue-400">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
         </div>
 
         <!-- Chat Container -->
@@ -51,16 +67,23 @@
             <!-- Initial Welcome Message -->
             <div class="flex items-start gap-4 mb-6">
                 <div class="bg-blue-500 p-2 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="text-white">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
                 </div>
                 <div class="bg-gray-700 rounded-lg p-4 max-w-lg">
                     <p class="text-sm">
-                        Namaste! I am your AI assistant for the Constitution of India. You can ask me questions about fundamental rights, directive principles, the structure of the government, or even ask for guidance on situations related to your rights and duties as a citizen.
+                        Namaste! I am your AI assistant for the Constitution of India. You can ask me questions about
+                        fundamental rights, directive principles, the structure of the government, or even ask for
+                        guidance on situations related to your rights and duties as a citizen.
                         <br><br>
                         For example, you could ask: <br>
                         - "What is Article 21?" <br>
                         - "What are my fundamental duties?"<br>
-                        - "I was stopped by a police officer and they searched my bag without a warrant. What are my rights?"
+                        - "I was stopped by a police officer and they searched my bag without a warrant. What are my
+                        rights?"
                     </p>
                 </div>
             </div>
@@ -68,19 +91,33 @@
 
         <!-- Input Area -->
         <div class="p-6 border-t border-gray-700">
-             <div class="flex items-center bg-gray-700 rounded-lg p-2">
-                <input type="text" id="user-input" class="flex-1 bg-transparent text-white placeholder-gray-400 border-none focus:ring-0" placeholder="Ask a question about the Indian Constitution...">
-                <button id="send-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg ml-2 transition-colors">
+            <div class="flex items-center bg-gray-700 rounded-lg p-2">
+                <input type="text" id="user-input"
+                    class="flex-1 bg-transparent text-white placeholder-gray-400 border-none focus:ring-0"
+                    placeholder="Ask a question about the Indian Constitution...">
+                <button id="send-btn"
+                    class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg ml-2 transition-colors">
                     Send
                 </button>
             </div>
-             <p class="text-xs text-gray-500 mt-3 text-center">
-                <strong>Disclaimer:</strong> This chatbot provides information for educational purposes only and is not a substitute for professional legal advice.
+            <p class="text-xs text-gray-500 mt-3 text-center">
+                <strong>Disclaimer:</strong> This chatbot provides information for educational purposes only and is not
+                a substitute for professional legal advice.
             </p>
         </div>
     </div>
 
     <script>
+        // ⚠️ SECURITY WARNING: API key is visible in client-side code!
+        // Recommended: Add HTTP referrer restrictions in Google Cloud Console
+        // Go to: https://console.cloud.google.com/apis/credentials
+        // Set Application restrictions → HTTP referrers → Add your domain
+        const API_CONFIG = {
+            apiKey: "AIzaSyBdDYsSXK118FcyFOoHjRkOzk4V4Dg_0F4", // ✅ Active API key
+            model: "gemini-3-flash-preview", // 🚀 Latest Gemini 3 Flash (2026)
+            apiUrl: "https://generativelanguage.googleapis.com/v1beta/models"
+        };
+
         const chatContainer = document.getElementById('chat-container');
         const userInput = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
@@ -90,10 +127,26 @@
             const query = userInput.value.trim();
             if (!query) return;
 
+            // Check if API key is configured
+            if (API_CONFIG.apiKey === "YOUR_NEW_API_KEY_HERE") {
+                displayMessage("❌ Please configure your Gemini API key in the code. See console for instructions.", 'bot');
+                console.error(`
+                    ⚠️ API KEY NOT CONFIGURED!
+                    
+                    To fix this:
+                    1. Go to: https://aistudio.google.com/app/apikey
+                    2. Create a new API key
+                    3. Replace "YOUR_NEW_API_KEY_HERE" in the code with your actual key
+                    4. Make sure billing is enabled in your Google Cloud Console
+                    5. Ensure the Generative Language API is enabled
+                `);
+                return;
+            }
+
             // Display user message
             displayMessage(query, 'user');
             userInput.value = '';
-            
+
             // Show loader
             showLoader();
 
@@ -116,32 +169,84 @@
                 `;
 
                 // API call to Gemini
-                let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
                 const payload = { contents: chatHistory };
-                const apiKey = "AIzaSyBcxhlHfLtBkoerSFcmbj60kPX6fRChbn4"; // API key is handled by the environment
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-                
+                const apiUrl = `${API_CONFIG.apiUrl}/${API_CONFIG.model}:generateContent?key=${API_CONFIG.apiKey}`;
+
                 const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
 
+                // Enhanced error handling for 403 and other errors
                 if (!response.ok) {
-                    throw new Error(`API request failed with status ${response.status}`);
+                    const errorData = await response.json().catch(() => null);
+                    console.error("API Error Details:", {
+                        status: response.status,
+                        statusText: response.statusText,
+                        errorData: errorData
+                    });
+
+                    let errorMessage = "Sorry, I'm having trouble connecting. ";
+
+                    if (response.status === 403) {
+                        errorMessage = `🔒 Access Forbidden (403 Error)\n\n`;
+                        errorMessage += `Possible reasons:\n`;
+                        errorMessage += `• Your API key might be invalid or expired\n`;
+                        errorMessage += `• Billing is not enabled on your Google Cloud project\n`;
+                        errorMessage += `• The API key has restrictions that don't match this website\n`;
+                        errorMessage += `• The Generative Language API is not enabled\n\n`;
+                        errorMessage += `Please check the console for detailed error information.`;
+
+                        console.error(`
+                            🔒 403 FORBIDDEN ERROR - TROUBLESHOOTING STEPS:
+                            
+                            1. Check your API key:
+                               → Go to: https://console.cloud.google.com/apis/credentials
+                               → Verify the key exists and is not revoked
+                            
+                            2. Enable the Generative Language API:
+                               → Go to: https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com
+                               → Click "Enable"
+                            
+                            3. Check API restrictions:
+                               → In the API key settings, check if there are HTTP referrer restrictions
+                               → If testing locally, you might need to add "localhost" or remove restrictions temporarily
+                            
+                            4. Verify billing:
+                               → Go to: https://console.cloud.google.com/billing
+                               → Make sure billing is enabled (even for free tier usage)
+                            
+                            5. Generate a new API key:
+                               → Your current key was exposed in client-side code
+                               → Create a fresh one at: https://aistudio.google.com/app/apikey
+                               → Delete the old compromised key
+                            
+                            Error details:
+                        `, errorData);
+                    } else if (response.status === 429) {
+                        errorMessage += "You've exceeded the rate limit. Please wait a moment and try again.";
+                    } else if (response.status === 400) {
+                        errorMessage += "Invalid request. Please try a different question.";
+                    } else {
+                        errorMessage += `Error ${response.status}: ${response.statusText}`;
+                    }
+
+                    throw new Error(errorMessage);
                 }
 
                 const result = await response.json();
-                
+
                 let botResponse = "Sorry, I couldn't process that. Please try again.";
                 if (result.candidates && result.candidates.length > 0 &&
                     result.candidates[0].content && result.candidates[0].content.parts &&
                     result.candidates[0].content.parts.length > 0) {
                     botResponse = result.candidates[0].content.parts[0].text;
                 } else {
-                     console.error("Unexpected API response structure:", result);
+                    console.error("Unexpected API response structure:", result);
                 }
-                
+
                 // Hide loader and display bot message
                 hideLoader();
                 displayMessage(botResponse, 'bot');
@@ -149,15 +254,15 @@
             } catch (error) {
                 console.error("Error fetching from Gemini API:", error);
                 hideLoader();
-                displayMessage("Sorry, I'm having trouble connecting. Please check your connection or try again later.", 'bot');
+                displayMessage(error.message || "Sorry, I'm having trouble connecting. Please check your connection or try again later.", 'bot');
             }
         };
-        
+
         // --- Function to display a message in the chat ---
         const displayMessage = (message, sender) => {
             const messageWrapper = document.createElement('div');
             messageWrapper.className = `flex items-start gap-4 mb-6 ${sender === 'user' ? 'justify-end' : ''}`;
-            
+
             let formattedMessage = message.replace(/\n/g, '<br>');
 
             const messageContent = `
@@ -177,7 +282,7 @@
                 </div>
                 `}
             `;
-            
+
             messageWrapper.innerHTML = messageContent;
             chatContainer.appendChild(messageWrapper);
             chatContainer.scrollTop = chatContainer.scrollHeight;
@@ -218,4 +323,5 @@
 
     </script>
 </body>
+
 </html>
